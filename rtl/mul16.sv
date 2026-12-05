@@ -44,6 +44,22 @@ module mul16 #(
          default:                      state_next = IDLE;
       endcase
    end
+   // ---------- Datapath ----------
+   always_ff @(posedge clk) begin
+       if (state == IDLE && req_valid) begin
+	  // nap 4 thanh ghi theo cot "Khi nhan yeu cau"
+         acc    <= '0;
+         mcand  <= {{W{1'b0}}, a};  // mo rong a len 2W bit (them W bit 0 o tren)
+         mplier <= b;
+         cnt    <= '0;
+       end else if (state == CALC) begin
+	 // tinh 4 thanh ghi theo cot "Moi chu ky CALC"
+         if (mplier[0]) acc <= acc + mcand;
+         mcand  <= mcand << 1;
+         mplier <= mplier >> 1;
+         cnt    <= cnt + 1'b1;
+       end
+   end
         //               "Thanh ghi" trong dac ta (ten, do rong)
 
     // ===== TAM THOI: gan hang so de bien dich duoc. Xoa o lab bo nhan. =====
